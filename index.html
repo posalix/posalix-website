@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Posalix – AI Pose Assistant for Perfect Photos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description"
+          content="Posalix is an AI-powered pose assistant that analyzes your scene, outfit, and lighting to suggest perfect photo poses with live camera guides." />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-dark: #050816;
+            --bg-card: rgba(13, 25, 48, 0.9);
+            --bg-chip: rgba(255, 255, 255, 0.08);
+            --accent: #00ffa2;
+            --accent-soft: rgba(0, 255, 162, 0.15);
+            --accent-2: #00b3ff;
+            --text-main: #f5f7ff;
+            --text-muted: #9ca3af;
+            --danger: #ff4d7a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 10% 20%, #1b1f3b 0, transparent 55%),
+                radial-gradient(circle at 80% 0%, #00b3ff22 0, transparent 55%),
+                radial-gradient(circle at 0% 80%, #00ffa222 0, transparent 55%),
+                linear-gradient(135deg, #020617, #020617 45%, #020617 100%);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 18px 16px 64px;
+        }
+
+        /* ---------- NAVBAR ---------- */
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 10px 6px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #0b1120bb, #020617dd);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            backdrop-filter: blur(18px);
+            position: sticky;
+            top: 12px;
+            z-index: 20;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 0%, #ffffff, #00ffa2 40%, #00b3ff 75%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .logo-circle img {
+            max-width: 70%;
+            max-height: 70%;
+            object-fit: contain;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .brand-text span:first-child {
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            font-size: 15px;
+        }
+
+        .brand-text span:last-child {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .nav-links a {
+            position: relative;
+            padding-bottom: 2px;
+            cursor: pointer;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -2px;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            transition: width 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: #e5e7eb;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chip-beta {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--text-muted);
+        }
+
+        .btn-small {
+            border: none;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 7px 14px;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #020617;
+            box-shadow: 0 0 18px rgba(0, 255, 162, 0.35);
+        }
+
+        .btn-small:active {
+            transform: translateY(1px);
+        }
+
+        /* ---------- HERO ---------- */
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+            gap: 28px;
+            margin-top: 40px;
+            align-items: center;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            border: 1px solid rgba(45, 212, 191, 0.4);
+            font-size: 11px;
+            color: #a5f3fc;
+            margin-bottom: 12px;
+        }
+
+        .hero-eyebrow span.badge-ai {
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #020617;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+        }
+
+        .hero-title {
+            font-size: clamp(28px, 4vw, 40px);
+            line-height: 1.15;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .hero-title span.highlight {
+            background: linear-gradient(120deg, #00ffa2, #00b3ff, #a855f7);
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            max-width: 420px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .hero-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .hero-tag {
+            font-size: 11px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: var(--bg-chip);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: var(--text-muted);
+        }
+
+        .hero-cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .btn-primary {
+            border: none;
+            border-radius: 999px;
+            padding: 11px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: radial-gradient(circle at 0 0, #ffffff, #00ffa2 45%, #00b3ff 90%);
+            color: #020617;
+            box-shadow:
+                0 0 40px rgba(0, 255, 162, 0.45),
+                0 0 70px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn-secondary {
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            background: transparent;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-secondary span.play {
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+        }
+
+        .hero-footnote {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hero-footnote span.dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--accent);
+            box-shadow: 0 0 10px rgba(0, 255, 162, 0.8);
+        }
+
+        .hero-phone-wrap {
+            justify-self: center;
+        }
+
+        .hero-phone {
+            width: 260px;
+            max-width: 90%;
+            border-radius: 32px;
+            padding: 10px;
+            background: radial-gradient(circle at 10% 0%, #00ffa233, transparent 50%),
+                        radial-gradient(circle at 90% 100%, #00b3ff33, transparent 55%),
+                        #020617ee;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            box-shadow:
+                0 18px 50px rgba(15, 23, 42, 0.9),
+                0 0 50px rgba(0, 255, 162, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-phone-inner {
+            border-radius: 24px;
+            padding: 10px;
+            background: linear-gradient(135deg, #020617, #0b1120);
+            border: 1px solid rgba(55, 65, 81, 0.7);
+            position: relative;
+        }
+
+        .phone-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .phone-header span {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .phone-pill {
+            border-radius: 999px;
+            padding: 4px 8px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .phone-pill-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--accent);
+        }
+
+        .phone-screen {
+            border-radius: 18px;
+            background: radial-gradient(circle at 10% 0%, #1f2937, #020617);
+            padding: 10px;
+            border: 1px solid rgba(55, 65, 81, 0.6);
+            position: relative;
+        }
+
+        .phone-overlay-frame {
+            border-radius: 16px;
+            border: 1px dashed rgba(148, 163, 184, 0.7);
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .phone-grid-line {
+            position: absolute;
+            background: rgba(148, 163, 184, 0.25);
+        }
+
+        .phone-grid-line.h {
+            height: 1px;
+            width: 100%;
+        }
+
+        .phone-grid-line.v {
+            width: 1px;
+            height: 100%;
+        }
+
+        .pose-skeleton {
+            position: absolute;
+            inset: 12px 30px;
+            border-radius: 999px;
+            border: 2px solid rgba(16, 185, 129, 0.9);
+            box-shadow:
+                0 0 20px rgba(16, 185, 129, 0.7),
+                0 0 40px rgba(59, 130, 246, 0.7);
+            opacity: 0.92;
+        }
+
+        .phone-footer {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .phone-footer .chip {
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(55, 65, 81, 0.9);
+        }
+
+        /* ---------- SECTION GENERIC ---------- */
+        section {
+            margin-top: 60px;
+        }
+
+        .section-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .section-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            max-width: 520px;
+            margin-bottom: 20px;
+        }
+
+        /* ---------- FEATURES ---------- */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .feature-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .feature-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .feature-chip {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            color: var(--accent);
+        }
+
+        /* ---------- HOW IT WORKS ---------- */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .step-card {
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 18px;
+            padding: 16px;
+            border: 1px solid rgba(55, 65, 81, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-number {
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .step-title {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .step-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* ---------- PRICING ---------- */
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .plan-card {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plan-card.highlight {
+            border-color: var(--accent);
+            box-shadow:
+                0 20px 50px rgba(15, 23, 42, 1),
+                0 0 40px rgba(0, 255, 162, 0.4);
+        }
+
+        .plan-name {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .plan-price {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .plan-tagline {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .plan-list {
+            list-style: none;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .plan-list li {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .plan-list li::before {
+            content: "✓";
+            color: var(--accent);
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .plan-cta {
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.8);
+            font-size: 12px;
+            padding: 8px 12px;
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .non-refundable-note {
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--danger);
+            background: rgba(127, 29, 29, 0.22);
+            border-radius: 10px;
+            padding: 8px 10px;
+            border: 1px solid rgba(248, 113, 113, 0.7);
+        }
+
+        .non-refundable-note strong {
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* ---------- FAQ ---------- */
+        .faq-list {
+            border-radius: 18px;
+            border: 1px solid rgba(55, 65, 81, 0.9);
+            background: rgba(15, 23, 42, 0.9);
+            padding: 12px 14px;
+        }
+
+        .faq-item + .faq-item {
+            border-top: 1px solid rgba(31, 41, 55, 0.85);
+        }
+
+        .faq-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px 2px;
+        }
+
+        .faq-question {
+            font-size: 13px;
+        }
+
+        .faq-toggle {
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .faq-body {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 0 2px 10px;
+            display: none;
+        }
+
+        .faq-item.open .faq-body {
+            display: block;
+        }
+
+        /* ---------- CONTACT ---------- */
+        .contact-box {
+            border-radius: 18px;
+            background: linear-gradient(135deg, #020617ee, #020617dd);
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            padding: 16px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+            gap: 12px;
+        }
+
+        .contact-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .contact-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .contact-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .contact-meta span.label {
+            color: var(--accent);
+        }
+
+        .contact-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .btn-disabled {
+            border-radius: 999px;
+            padding: 9px 16px;
+            font-size: 13px;
+            border: 1px dashed rgba(148, 163, 184, 0.7);
+            background: rgba(15, 23, 42, 0.8);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .contact-note {
+            font-size: 10px;
+            color: var(--text-muted);
+            max-width: 210px;
+            text-align: right;
+        }
+
+        /* ---------- FOOTER ---------- */
+        footer {
+            margin-top: 40px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(31, 41, 55, 0.95);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+        }
+
+        .footer-links a:hover {
+            color: #e5e7eb;
+        }
+
+        .footer-note {
+            font-size: 10px;
+        }
+
+        .pill-soon {
+            padding: 2px 7px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--text-muted);
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .hero-phone-wrap {
+                order: -1;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .contact-box {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .features-grid,
+            .steps-grid,
+            .plans-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .nav {
+                border-radius: 16px;
+            }
+
+            .hero-title {
+                font-size: 26px;
+            }
+
+            .hero {
+                margin-top: 26px;
+            }
+
+            section {
+                margin-top: 46px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <!-- NAVBAR -->
+    <header class="nav">
+        <div class="nav-left">
+            <div class="logo-circle">
+                <!-- اگر اسم لوگو چیز دیگری است، اینجا عوضش کن -->
+                <img src="logo-posalix.png.png" alt="Posalix logo" />
+            </div>
+            <div class="brand-text">
+                <span>Posalix</span>
+                <span>AI-powered Pose Assistant</span>
+            </div>
+        </div>
+
+        <nav class="nav-links">
+            <a data-scroll="#features">Features</a>
+            <a data-scroll="#how-it-works">How it works</a>
+            <a data-scroll="#plans">Plans</a>
+            <a data-scroll="#contact">Contact</a>
+        </nav>
+
+        <div class="nav-cta">
+            <span class="chip-beta">Beta • Limited seats</span>
+            <button class="btn-small" data-scroll="#contact">Get early access</button>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero" id="top">
+        <div>
+            <div class="hero-eyebrow">
+                <span class="badge-ai">AI CAMERA</span>
+                <span>Built for creators & everyday photos</span>
+            </div>
+            <h1 class="hero-title">
+                Pose like a pro with
+                <span class="highlight">intelligent AI guides</span>.
+            </h1>
+            <p class="hero-subtitle">
+                Posalix analyzes your background, lighting, outfit and distance to recommend
+                pose templates — then draws clean pose lines on your camera so you can match
+                them in seconds.
+            </p>
+
+            <div class="hero-tags">
+                <span class="hero-tag">📸 Smart pose overlays</span>
+                <span class="hero-tag">🧠 AI scene analysis</span>
+                <span class="hero-tag">🌍 Multi-language (EN / FA / TR / AR)</span>
+            </div>
+
+            <div class="hero-cta-row">
+                <button class="btn-primary" data-scroll="#contact">
+                    Request early access
+                </button>
+                <button class="btn-secondary">
+                    <span class="play">▶</span>
+                    Watch demo (soon)
+                </button>
+            </div>
+
+            <div class="hero-footnote">
+                <span class="dot"></span>
+                <span>On-device guidance • Your photos stay yours.</span>
+            </div>
+        </div>
+
+        <div class="hero-phone-wrap">
+            <div class="hero-phone">
+                <div class="hero-phone-inner">
+                    <div class="phone-header">
+                        <span>Posalix Camera</span>
+                        <div class="phone-pill">
+                            <span class="phone-pill-dot"></span>
+                            <span>AI Pose Active</span>
+                        </div>
+                    </div>
+                    <div class="phone-screen">
+                        <div class="phone-overlay-frame">
+                            <!-- Grid -->
+                            <div class="phone-grid-line h" style="top: 33%;"></div>
+                            <div class="phone-grid-line h" style="top: 66%;"></div>
+                            <div class="phone-grid-line v" style="left: 33%;"></div>
+                            <div class="phone-grid-line v" style="left: 66%;"></div>
+
+                            <!-- Pose outline (مانکن) -->
+                            <div class="pose-skeleton"></div>
+                        </div>
+                        <div class="phone-footer">
+                            <div class="chip">Pose: Street • Standing</div>
+                            <div class="chip">6 suggestions</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+        <div class="section-label">Why Posalix</div>
+        <h2 class="section-title">AI that understands your shot before you press the shutter.</h2>
+        <p class="section-subtitle">
+            Posalix doesn’t just overlay a random skeleton. It looks at the environment,
+            subject distance, outfit colors and lighting — then picks pose templates that
+            actually fit your scene.
+        </p>
+
+        <div class="features-grid">
+            <article class="feature-card">
+                <span class="feature-chip">AI Pose Engine</span>
+                <div class="feature-icon">🤖</div>
+                <h3 class="feature-title">Scene-aware pose suggestions</h3>
+                <p class="feature-text">
+                    Our AI analyzes indoor/outdoor context, light, and composition to suggest
+                    poses tailored to your frame. No more awkward, out-of-place pose ideas.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">🧍</div>
+                <h3 class="feature-title">Clean pose guides on camera</h3>
+                <p class="feature-text">
+                    Posalix draws crisp mannequin-style outlines on top of your live camera feed,
+                    inspired by pro tools — so you can align your body with confidence.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3 class="feature-title">Privacy-first by design</h3>
+                <p class="feature-text">
+                    Your photos are processed only to generate pose guidance.
+                    They are never stored or shared without your explicit consent.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how-it-works">
+        <div class="section-label">How it works</div>
+        <h2 class="section-title">From reference photo to guided pose in three simple steps.</h2>
+        <p class="section-subtitle">
+            Posalix is designed for real-world use — influencers, photographers, or anyone who
+            just wants better pictures without learning photography jargon.
+        </p>
+
+        <div class="steps-grid">
+            <article class="step-card">
+                <div class="step-number">1</div>
+                <h3 class="step-title">Take a reference photo</h3>
+                <p class="step-text">
+                    Capture one photo of the location, you, or your model.
+                    Posalix scans the environment, colors, and light to understand the context.
+                </p>
+            </article>
+
+            <article class="step-card">
+                <div class="step-number">2</div>
+                <h3 class="step-title">AI suggests 4 smart poses</h3>
+                <p class="step-text">
+                    The engine generates six pose templates adapted to your scene,
+                    background, and clothing style. Choose the one that feels right.
+                </p>
+            </article>
+
+            <article class="step-card">
+              <div class="step-number">3</div>
+                <h3 class="step-title">Match the on-screen mannequin</h3>
+                <p class="step-text">
+                    Posalix overlays a clean mannequin outline on the camera.
+                    Align your body with the lines, fine-tune framing, and shoot.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <!-- PLANS -->
+    <section id="plans">
+        <div class="section-label">Plans</div>
+        <h2 class="section-title">Start free, upgrade when you’re ready.</h2>
+        <p class="section-subtitle">
+            We’re launching with a simple, transparent pricing model.
+            No hidden tricks. Just better photos. <strong>Payments are non-refundable.</strong>
+        </p>
+
+        <div class="plans-grid">
+            <article class="plan-card">
+                <h3 class="plan-name">Free</h3>
+                <p class="plan-price">$0</p>
+                <p class="plan-tagline">Test Posalix with limited shots.</p>
+                <ul class="plan-list">
+                    <li>Up to 15 AI-guided photos</li>
+                    <li>Access to core pose templates</li>
+                    <li>No credit card required</li>
+                </ul>
+                <div class="plan-cta">
+                    Free tier • Available at launch
+                </div>
+            </article>
+
+            <article class="plan-card highlight">
+                <h3 class="plan-name">Monthly</h3>
+                <p class="plan-price">$4.99</p>
+                <p class="plan-tagline">For creators and everyday users.</p>
+                <ul class="plan-list">
+                    <li>Unlimited AI pose suggestions</li>
+                    <li>Smart camera guides & filters</li>
+                    <li>Priority pose model updates</li>
+                </ul>
+                <div class="plan-cta">
+                    Coming soon in-app
+                </div>
+            </article>
+
+            <article class="plan-card">
+                <h3 class="plan-name">Yearly</h3>
+                <p class="plan-price">$39.99</p>
+                <p class="plan-tagline">Best value for serious users.</p>
+                <ul class="plan-list">
+                    <li>Everything in Monthly</li>
+                    <li>Lower effective monthly price</li>
+                    <li>Referral bonus: invite 5 friends → 1 month free</li>
+                </ul>
+                <div class="plan-cta">
+                    Annual plan • Coming soon
+                </div>
+            </article>
+        </div>
+
+        <div class="non-refundable-note">
+            <strong>IMPORTANT • PAYMENTS ARE NON-REFUNDABLE</strong><br />
+            Once a subscription payment is successfully processed, it cannot be refunded.
+            Please review your plan and billing period carefully before confirming purchase.
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+        <div class="section-label">FAQ</div>
+        <h2 class="section-title">Answers to common questions.</h2>
+
+        <div class="faq-list">
+            <div class="faq-item open">
+                <div class="faq-header">
+                    <div class="faq-question">Will my photos be uploaded to your servers?</div>
+                    <div class="faq-toggle">−</div>
+                </div>
+                <div class="faq-body">
+                    Posalix is designed with privacy first. Your photos are only processed
+                    to generate pose guidance and are not stored or shared without your explicit
+                    permission. Full details will be available in our Privacy Policy.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-header">
+                    <div class="faq-question">Which languages will Posalix support?</div>
+                    <div class="faq-toggle">+</div>
+                </div>
+                <div class="faq-body">
+                    At launch we are targeting English, Turkish, Farsi, and Arabic.
+                    More languages will be added as we grow.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-header">
+                    <div class="faq-question">On which platforms will Posalix be available?</div>
+                    <div class="faq-toggle">+</div>
+                </div>
+                <div class="faq-body">
+                    Our first release focuses on Android (Google Play).
+                    iOS and tablet support are planned after the initial launch.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT / EARLY ACCESS -->
+    <section id="contact">
+        <div class="section-label">Early access</div>
+        <h2 class="section-title">Be one of the first to try Posalix.</h2>
+
+        <div class="contact-box">
+            <div>
+                <div class="contact-title">Join the early access list</div>
+                <p class="contact-text">
+                    We’re finalizing our camera mannequin engine and subscription system.
+                    Once ready, we’ll open limited early access spots and send you the
+                    official download link.
+                </p>
+                <p class="contact-meta">
+                    <span class="label">Contact email :</span>
+                    &nbsp;posalix.ai@gmail.com <br />
+                    <span class="label">Download link:</span>
+                    &nbsp;Coming soon (Google Play / direct APK)
+                </p>
+            </div>
+            <div class="contact-actions">
+                <button class="btn-disabled">
+                    Early access form coming soon
+                </button>
+                <p class="contact-note">
+                    We’ll add the real email address and download link here
+                    after the app is ready for public testing.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <!-- FOOTER -->
+<footer>
+    <div class="footer-links">
+        <a href="privacy.html" title="Read Privacy Policy">
+            Privacy Policy
+        </a>
+        <a href="terms.html" title="Read Terms of Use">
+            Terms of Use
+        </a>
+        <a href="#download" title="Download link will be added soon">
+            Download for Android
+        </a>
+    </div>
+
+    <div class="footer-note">
+        © <span id="year"></span> Posalix. All rights reserved.
+    </div>
+</footer>
+
+
+</div>
+
+<script>
+    // Smooth scroll for nav links
+    document.querySelectorAll("[data-scroll]").forEach(function (el) {
+        el.addEventListener("click", function () {
+            var target = document.querySelector(el.getAttribute("data-scroll"));
+            if (!target) return;
+            window.scrollTo({
+                top: target.offsetTop - 80,
+                behavior: "smooth"
+            });
+        });
+    });
+
+    // FAQ toggle
+    document.querySelectorAll(".faq-item").forEach(function (item) {
+        var header = item.querySelector(".faq-header");
+        header.addEventListener("click", function () {
+            item.classList.toggle("open");
+            var toggle = item.querySelector(".faq-toggle");
+            if (item.classList.contains("open")) {
+                toggle.textContent = "−";
+            } else {
+                toggle.textContent = "+";
+            }
+        });
+    });
+
+    // Year in footer
+    document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
